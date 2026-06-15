@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>補助金申請 — マイページ</title>
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -34,290 +34,185 @@ body {
   min-height: 100vh;
 }
 
-/* ─── Header ─────────────────────────────────────────────── */
+/* ─── Header ─── */
 .header {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
-  padding: 0 20px;
+  padding: 0 16px;
   height: 52px;
   display: flex; align-items: center; justify-content: space-between;
   position: sticky; top: 0; z-index: 10;
 }
-.logo { font-size: 14px; font-weight: 600; color: var(--text); }
-.header-right { display: flex; align-items: center; gap: 10px; }
-.user-badge {
-  display: flex; align-items: center; gap: 6px;
-  font-size: 12px; color: var(--text-2);
-}
-.avatar-sm {
-  width: 26px; height: 26px; border-radius: 50%;
-  background: var(--blue-bg); color: var(--accent);
-  display: flex; align-items: center; justify-content: center;
-  font-size: 10px; font-weight: 600;
-}
+.logo { font-size: 14px; font-weight: 700; color: var(--text); }
+.user-badge { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); }
+.avatar-sm { width: 28px; height: 28px; border-radius: 50%; background: var(--blue-bg); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
 
-/* ─── Hero ───────────────────────────────────────────────── */
+/* ─── Hero ─── */
 .hero {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
-  padding: 24px 20px 20px;
+  padding: 16px;
 }
-.hero-eyebrow { font-size: 11px; font-weight: 600; color: var(--text-3); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 4px; }
-.hero-title { font-size: 20px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.hero-eyebrow { font-size: 11px; font-weight: 600; color: var(--text-3); letter-spacing: .05em; text-transform: uppercase; margin-bottom: 2px; }
+.hero-title { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
 .hero-sub { font-size: 12px; color: var(--text-2); }
 
-/* ─── Main ───────────────────────────────────────────────── */
-.main { max-width: 680px; margin: 0 auto; padding: 20px; }
+/* ─── Main ─── */
+.main { max-width: 640px; margin: 0 auto; padding: 14px 16px; }
+@media (min-width: 640px) { .main { padding: 24px 20px; } }
 
-/* ─── Status card ────────────────────────────────────────── */
-.status-hero {
+/* ─── Deadline banner ─── */
+.deadline-banner {
+  background: var(--amber-bg);
+  border: 1px solid #FDE68A;
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 14px;
+}
+.deadline-days { font-size: 32px; font-weight: 900; color: var(--amber); line-height: 1; min-width: 56px; text-align: center; }
+.deadline-info .dl-title { font-size: 13px; font-weight: 700; color: var(--amber); }
+.deadline-info .dl-date  { font-size: 12px; color: #92400E; margin-top: 2px; }
+
+/* ─── Status card ─── */
+.status-card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 20px;
-  margin-bottom: 16px;
-}
-.status-label { font-size: 11px; font-weight: 600; color: var(--text-3); letter-spacing: .05em; margin-bottom: 8px; }
-.status-chip {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 6px 16px;
-  border-radius: 24px;
-  font-size: 14px; font-weight: 700;
+  padding: 16px;
   margin-bottom: 14px;
 }
+.status-label { font-size: 11px; font-weight: 600; color: var(--text-3); letter-spacing: .05em; margin-bottom: 8px; }
+.status-chip { display: inline-flex; align-items: center; padding: 6px 16px; border-radius: 24px; font-size: 14px; font-weight: 700; margin-bottom: 12px; }
 .chip-amber { background: var(--amber-bg); color: var(--amber); }
 .chip-blue  { background: var(--blue-bg);  color: var(--accent); }
 .chip-green { background: var(--green-bg); color: var(--green); }
 
-.next-action {
-  background: var(--bg);
-  border-radius: var(--radius-sm);
-  padding: 12px 14px;
-  margin-bottom: 12px;
-}
-.next-label { font-size: 11px; font-weight: 600; color: var(--text-3); margin-bottom: 4px; }
-.next-text { font-size: 14px; font-weight: 500; color: var(--text); }
+.next-action { background: var(--bg); border-radius: var(--radius-sm); padding: 12px 14px; margin-bottom: 14px; }
+.next-label { font-size: 11px; font-weight: 600; color: var(--text-3); margin-bottom: 3px; }
+.next-text  { font-size: 14px; font-weight: 500; color: var(--text); }
 
-/* ─── Progress stepper ───────────────────────────────────── */
-.stepper {
-  display: flex;
-  align-items: flex-start;
-  gap: 0;
-  overflow-x: auto;
-  padding-bottom: 4px;
-}
-.step {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 72px;
-  position: relative;
-}
-.step:not(:last-child)::after {
-  content: '';
-  position: absolute;
-  top: 14px;
-  left: calc(50% + 14px);
-  width: calc(100% - 28px);
-  height: 2px;
-  background: var(--border);
-}
+/* ─── Stepper (横スクロール対応) ─── */
+.stepper-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 4px; }
+.stepper-wrap::-webkit-scrollbar { display: none; }
+.stepper { display: flex; align-items: flex-start; min-width: max-content; }
+.step { display: flex; flex-direction: column; align-items: center; min-width: 64px; position: relative; }
+.step:not(:last-child)::after { content: ''; position: absolute; top: 14px; left: calc(50% + 14px); width: calc(100% - 28px); height: 2px; background: var(--border); }
 .step.done:not(:last-child)::after { background: var(--green); }
-.step.active:not(:last-child)::after { background: var(--border); }
-.step-dot {
-  width: 28px; height: 28px;
-  border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 11px; font-weight: 700;
-  flex-shrink: 0;
-  border: 2px solid var(--border);
-  background: var(--surface);
-  color: var(--text-3);
-  position: relative; z-index: 1;
-}
-.step.done .step-dot { background: var(--green); border-color: var(--green); color: #fff; }
+.step-dot { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; border: 2px solid var(--border); background: var(--surface); color: var(--text-3); position: relative; z-index: 1; }
+.step.done   .step-dot { background: var(--green);  border-color: var(--green);  color: #fff; }
 .step.active .step-dot { background: var(--accent); border-color: var(--accent); color: #fff; }
 .step-name { font-size: 10px; color: var(--text-3); margin-top: 5px; text-align: center; white-space: nowrap; }
-.step.done .step-name { color: var(--green); }
+.step.done   .step-name { color: var(--green); }
 .step.active .step-name { color: var(--accent); font-weight: 600; }
 
-/* ─── Section ────────────────────────────────────────────── */
-.section { margin-bottom: 16px; }
-.section-title { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+/* ─── Notice ─── */
+.notice-blue { background: #EFF4FF; border: 1px solid #BFDBFE; border-radius: var(--radius-sm); padding: 12px 14px; font-size: 12px; color: #1E40AF; margin-bottom: 14px; line-height: 1.7; }
 
-.card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-}
+/* ─── Section ─── */
+.section-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; margin-bottom: 14px; }
 
-/* ─── Doc item ───────────────────────────────────────────── */
-.doc-item {
-  display: flex; align-items: center; gap: 12px;
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--border);
-  transition: background .1s;
-}
+/* ─── Doc item ─── */
+.doc-item { border-bottom: 1px solid var(--border); }
 .doc-item:last-child { border-bottom: none; }
-.doc-item:hover { background: #FAFAF8; }
-
-.doc-check {
-  width: 22px; height: 22px;
-  border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 12px;
-  flex-shrink: 0;
-}
+.doc-main { display: flex; align-items: flex-start; gap: 10px; padding: 14px 16px 0; }
+.doc-check { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
 .check-done    { background: var(--green-bg); color: var(--green); }
 .check-pending { background: var(--amber-bg); color: var(--amber); }
 .check-return  { background: var(--red-bg);   color: var(--red); }
-
 .doc-info { flex: 1; min-width: 0; }
-.doc-name { font-size: 13px; font-weight: 500; color: var(--text); }
-.doc-note { font-size: 11px; color: var(--text-3); margin-top: 1px; }
-
-.doc-badge {
-  font-size: 11px; font-weight: 600;
-  padding: 3px 9px;
-  border-radius: 20px;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
+.doc-name { font-size: 13px; font-weight: 500; color: var(--text); line-height: 1.4; }
+.doc-note { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+.doc-badge { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 20px; white-space: nowrap; flex-shrink: 0; }
 .b-pending { background: var(--amber-bg); color: var(--amber); }
 .b-done    { background: var(--blue-bg);  color: var(--accent); }
 .b-return  { background: var(--red-bg);   color: var(--red); }
 .b-ok      { background: var(--green-bg); color: var(--green); }
 
+/* アップロードボタン行 */
+.doc-footer { padding: 8px 16px 14px 50px; }
 .upload-btn {
-  padding: 5px 12px;
-  border: 1px solid var(--accent);
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px;
+  border: 1.5px solid var(--accent);
   border-radius: var(--radius-sm);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--accent);
-  background: none;
-  cursor: pointer;
-  white-space: nowrap;
-  flex-shrink: 0;
+  font-size: 13px; font-weight: 600; color: var(--accent);
+  background: none; cursor: pointer;
   transition: all .15s;
+  -webkit-tap-highlight-color: transparent;
+  width: 100%;
+  justify-content: center;
 }
-.upload-btn:hover { background: var(--accent); color: #fff; }
-.upload-btn:disabled { border-color: var(--border); color: var(--text-3); cursor: default; }
-.upload-btn:disabled:hover { background: none; color: var(--text-3); }
+.upload-btn:active { background: var(--accent); color: #fff; }
+.upload-btn.done-btn { border-color: var(--border); color: var(--text-3); }
 
-/* ─── Upload drop zone ───────────────────────────────────── */
+/* ─── Upload zone ─── */
 .upload-zone {
   display: none;
   background: var(--bg);
   border: 1.5px dashed var(--border);
   border-radius: var(--radius-sm);
-  padding: 16px;
+  padding: 20px;
   text-align: center;
   cursor: pointer;
+  margin: 0 16px 14px 50px;
   transition: border-color .15s, background .15s;
-  margin: 0 16px 14px;
 }
 .upload-zone.open { display: block; }
-.upload-zone:hover, .upload-zone.drag { border-color: var(--accent); background: #EFF4FF; }
-.upload-zone-icon { font-size: 24px; margin-bottom: 6px; }
-.upload-zone-text { font-size: 12px; color: var(--text-2); }
-.upload-zone-sub { font-size: 11px; color: var(--text-3); margin-top: 3px; }
-.file-input-hidden { display: none; }
+.upload-zone:active, .upload-zone.drag { border-color: var(--accent); background: #EFF4FF; }
+.upload-zone-icon { font-size: 28px; margin-bottom: 6px; }
+.upload-zone-text { font-size: 13px; font-weight: 500; color: var(--text-2); }
+.upload-zone-sub  { font-size: 11px; color: var(--text-3); margin-top: 3px; }
 
-/* ─── Uploaded files ─────────────────────────────────────── */
-.file-list { padding: 0 16px 10px; }
-.file-chip {
-  display: flex; align-items: center; gap: 8px;
-  background: var(--green-bg); border-radius: var(--radius-sm);
-  padding: 7px 10px; margin-top: 6px;
-  font-size: 12px;
-}
-.file-chip-name { flex: 1; color: var(--green); font-weight: 500; }
-.file-chip-remove { color: var(--green); cursor: pointer; opacity: .6; background: none; border: none; font-size: 14px; padding: 0; }
+/* ─── File chips ─── */
+.file-list { padding: 0 16px 10px 50px; }
+.file-chip { display: flex; align-items: center; gap: 8px; background: var(--green-bg); border-radius: var(--radius-sm); padding: 8px 10px; margin-top: 6px; }
+.file-chip-icon { font-size: 16px; }
+.file-chip-name { flex: 1; color: var(--green); font-size: 12px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file-chip-size { font-size: 11px; color: var(--green); flex-shrink: 0; }
+.file-chip-remove { color: var(--green); background: none; border: none; font-size: 16px; cursor: pointer; padding: 0 2px; }
 
-/* ─── Deadline card ──────────────────────────────────────── */
-.deadline-card {
-  background: var(--amber-bg);
-  border: 1px solid #FDE68A;
-  border-radius: var(--radius-md);
-  padding: 14px 16px;
-  display: flex; align-items: center; gap: 12px;
-  margin-bottom: 16px;
-}
-.deadline-days { font-size: 28px; font-weight: 800; color: var(--amber); min-width: 52px; text-align: center; }
-.deadline-info .dl-title { font-size: 13px; font-weight: 600; color: var(--amber); }
-.deadline-info .dl-date  { font-size: 12px; color: #92400E; margin-top: 2px; }
-
-/* ─── Notice ─────────────────────────────────────────────── */
-.notice-blue {
-  background: #EFF4FF;
-  border: 1px solid #BFDBFE;
-  border-radius: var(--radius-sm);
-  padding: 12px 14px;
-  font-size: 12px; color: #1E40AF;
-  margin-bottom: 16px;
-  line-height: 1.6;
-}
-
-/* ─── Submitted history ──────────────────────────────────── */
-.history-item {
-  display: flex; align-items: center; gap: 10px;
-  padding: 11px 16px;
-  border-bottom: 1px solid var(--border);
-  font-size: 12px;
-}
+/* ─── History ─── */
+.history-item { display: flex; align-items: center; gap: 10px; padding: 11px 16px; border-bottom: 1px solid var(--border); }
 .history-item:last-child { border-bottom: none; }
-.history-date { color: var(--text-3); min-width: 100px; }
-.history-name { flex: 1; color: var(--text); font-weight: 500; }
+.history-date { font-size: 11px; color: var(--text-3); min-width: 96px; }
+.history-name { flex: 1; font-size: 13px; color: var(--text); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* ─── Toast ──────────────────────────────────────────────── */
-.toast-container { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 2000; display: flex; flex-direction: column; gap: 8px; align-items: center; }
-.toast {
-  background: var(--text); color: #fff;
-  padding: 10px 18px;
-  border-radius: var(--radius-sm);
-  font-size: 13px;
-  white-space: nowrap;
-  animation: up .2s ease;
-}
+/* ─── Contact card ─── */
+.contact-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px; text-align: center; margin-bottom: 24px; }
+.line-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 12px; padding: 12px; background: #06C755; color: #fff; border: none; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+/* ─── Toast ─── */
+.toast-container { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 2000; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
+.toast { background: var(--text); color: #fff; padding: 10px 20px; border-radius: var(--radius-sm); font-size: 13px; white-space: nowrap; animation: up .2s ease; }
 .toast.success { background: var(--green); }
 .toast.error   { background: var(--red); }
 @keyframes up { from { transform: translateY(6px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-
-/* ─── Responsive ─────────────────────────────────────────── */
-@media (max-width: 500px) {
-  .main { padding: 14px; }
-  .hero { padding: 18px 16px; }
-  .doc-item { gap: 8px; padding: 12px 12px; }
-}
 </style>
 </head>
 <body>
 
-<!-- ─── Header ─────────────────────────────────────────────── -->
+<!-- Header -->
 <header class="header">
   <div class="logo">補助金申請サポート</div>
-  <div class="header-right">
-    <div class="user-badge">
-      <div class="avatar-sm">山</div>
-      山田 太郎
-    </div>
+  <div class="user-badge">
+    <div class="avatar-sm">山</div>
+    山田 太郎
   </div>
 </header>
 
-<!-- ─── Hero ────────────────────────────────────────────────── -->
+<!-- Hero -->
 <div class="hero">
   <div class="hero-eyebrow">株式会社サンプル商事</div>
   <div class="hero-title">IT導入補助金 通常枠</div>
   <div class="hero-sub">2024年度 第3回 / 担当: 田中 一郎</div>
 </div>
 
-<!-- ─── Main ─────────────────────────────────────────────────── -->
 <div class="main">
 
-  <!-- 期限 -->
-  <div class="deadline-card">
+  <!-- 期限バナー -->
+  <div class="deadline-banner">
     <div class="deadline-days">12日</div>
     <div class="deadline-info">
       <div class="dl-title">⏰ 提出期限が近づいています</div>
@@ -325,50 +220,26 @@ body {
     </div>
   </div>
 
-  <!-- 現在の状況 -->
-  <div class="section">
-    <div class="status-hero">
-      <div class="status-label">現在のステータス</div>
-      <span class="status-chip chip-amber">📂 書類待ち</span>
+  <!-- ステータス -->
+  <div class="status-card">
+    <div class="status-label">現在のステータス</div>
+    <span class="status-chip chip-amber">📂 書類待ち</span>
 
-      <div class="next-action">
-        <div class="next-label">次にやること</div>
-        <div class="next-text">未提出の書類をアップロードしてください（残り 3点）</div>
-      </div>
+    <div class="next-action">
+      <div class="next-label">次にやること</div>
+      <div class="next-text">未提出の書類をアップロードしてください（残り 3点）</div>
+    </div>
 
-      <!-- 進捗ステッパー -->
-      <div style="margin-top:16px">
-        <div style="font-size:11px;font-weight:600;color:var(--text-3);margin-bottom:10px">申請の進捗</div>
-        <div class="stepper">
-          <div class="step done">
-            <div class="step-dot">✓</div>
-            <div class="step-name">初回<br>対応</div>
-          </div>
-          <div class="step active">
-            <div class="step-dot">2</div>
-            <div class="step-name">書類<br>準備</div>
-          </div>
-          <div class="step">
-            <div class="step-dot">3</div>
-            <div class="step-name">提出</div>
-          </div>
-          <div class="step">
-            <div class="step-dot">4</div>
-            <div class="step-name">申請中</div>
-          </div>
-          <div class="step">
-            <div class="step-dot">5</div>
-            <div class="step-name">採択</div>
-          </div>
-          <div class="step">
-            <div class="step-dot">6</div>
-            <div class="step-name">効果<br>報告</div>
-          </div>
-          <div class="step">
-            <div class="step-dot">7</div>
-            <div class="step-name">完了</div>
-          </div>
-        </div>
+    <div style="font-size:11px;font-weight:600;color:var(--text-3);margin-bottom:8px">申請の進捗</div>
+    <div class="stepper-wrap">
+      <div class="stepper">
+        <div class="step done"><div class="step-dot">✓</div><div class="step-name">初回<br>対応</div></div>
+        <div class="step active"><div class="step-dot">2</div><div class="step-name">書類<br>準備</div></div>
+        <div class="step"><div class="step-dot">3</div><div class="step-name">提出</div></div>
+        <div class="step"><div class="step-dot">4</div><div class="step-name">申請中</div></div>
+        <div class="step"><div class="step-dot">5</div><div class="step-name">採択</div></div>
+        <div class="step"><div class="step-dot">6</div><div class="step-name">効果<br>報告</div></div>
+        <div class="step"><div class="step-dot">7</div><div class="step-name">完了</div></div>
       </div>
     </div>
   </div>
@@ -381,173 +252,181 @@ body {
   </div>
 
   <!-- 必要書類 -->
-  <div class="section">
-    <div class="section-title">📄 必要書類一覧</div>
-    <div class="card">
+  <div class="section-title">📄 必要書類</div>
+  <div class="card">
 
-      <!-- 書類1: 未提出 -->
-      <div class="doc-item">
+    <!-- 書類1: 未提出 -->
+    <div class="doc-item">
+      <div class="doc-main">
         <div class="doc-check check-pending">!</div>
         <div class="doc-info">
           <div class="doc-name">直近2期分の決算書</div>
           <div class="doc-note">PDF または Excel でご提出ください</div>
         </div>
         <span class="doc-badge b-pending">未提出</span>
-        <button class="upload-btn" onclick="toggleUpload(0)">アップロード</button>
+      </div>
+      <div class="doc-footer">
+        <button class="upload-btn" onclick="toggleUpload(0)">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+          アップロード
+        </button>
       </div>
       <div class="upload-zone" id="zone-0" onclick="triggerFileInput(0)" ondragover="dragOver(event,0)" ondragleave="dragLeave(0)" ondrop="dropFile(event,0)">
-        <input type="file" class="file-input-hidden" id="file-0" accept=".pdf,.xlsx,.xls,.docx,.jpg,.jpeg,.png" multiple onchange="handleFiles(0,this.files)">
+        <input type="file" style="display:none" id="file-0" accept=".pdf,.xlsx,.xls,.docx,.jpg,.jpeg,.png" multiple onchange="handleFiles(0,this.files)">
         <div class="upload-zone-icon">📁</div>
-        <div class="upload-zone-text">クリックまたはドラッグ＆ドロップ</div>
-        <div class="upload-zone-sub">PDF / Excel / Word / JPG / PNG（最大 20MB）</div>
+        <div class="upload-zone-text">タップしてファイルを選択</div>
+        <div class="upload-zone-sub">PDF / Excel / Word / JPG / PNG（最大20MB）</div>
       </div>
       <div class="file-list" id="files-0"></div>
+    </div>
 
-      <!-- 書類2: 提出済 -->
-      <div class="doc-item">
+    <!-- 書類2: 提出済 -->
+    <div class="doc-item">
+      <div class="doc-main">
         <div class="doc-check check-done">✓</div>
         <div class="doc-info">
           <div class="doc-name">直近1年分の賃金台帳</div>
           <div class="doc-note">提出日: 2024年7月8日</div>
         </div>
         <span class="doc-badge b-done">提出済</span>
-        <button class="upload-btn" onclick="toggleUpload(1)">差替え</button>
+      </div>
+      <div class="doc-footer">
+        <button class="upload-btn done-btn" onclick="toggleUpload(1)">差替えファイルをアップロード</button>
       </div>
       <div class="upload-zone" id="zone-1" onclick="triggerFileInput(1)" ondragover="dragOver(event,1)" ondragleave="dragLeave(1)" ondrop="dropFile(event,1)">
-        <input type="file" class="file-input-hidden" id="file-1" accept=".pdf,.xlsx,.xls,.docx,.jpg,.jpeg,.png" onchange="handleFiles(1,this.files)">
+        <input type="file" style="display:none" id="file-1" accept=".pdf,.xlsx,.xls,.docx,.jpg,.jpeg,.png" onchange="handleFiles(1,this.files)">
         <div class="upload-zone-icon">📁</div>
-        <div class="upload-zone-text">差替えファイルをアップロード</div>
-        <div class="upload-zone-sub">PDF / Excel / Word / JPG / PNG（最大 20MB）</div>
+        <div class="upload-zone-text">差替えファイルを選択</div>
+        <div class="upload-zone-sub">PDF / Excel / Word / JPG / PNG（最大20MB）</div>
       </div>
       <div class="file-list" id="files-1"></div>
+    </div>
 
-      <!-- 書類3: 未提出 -->
-      <div class="doc-item">
+    <!-- 書類3: 未提出 -->
+    <div class="doc-item">
+      <div class="doc-main">
         <div class="doc-check check-pending">!</div>
         <div class="doc-info">
           <div class="doc-name">履歴事項全部証明書（3ヶ月以内）</div>
           <div class="doc-note">法務局で取得。発行から3ヶ月以内のもの</div>
         </div>
         <span class="doc-badge b-pending">未提出</span>
-        <button class="upload-btn" onclick="toggleUpload(2)">アップロード</button>
+      </div>
+      <div class="doc-footer">
+        <button class="upload-btn" onclick="toggleUpload(2)">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+          アップロード
+        </button>
       </div>
       <div class="upload-zone" id="zone-2" onclick="triggerFileInput(2)" ondragover="dragOver(event,2)" ondragleave="dragLeave(2)" ondrop="dropFile(event,2)">
-        <input type="file" class="file-input-hidden" id="file-2" accept=".pdf,.xlsx,.xls,.docx,.jpg,.jpeg,.png" onchange="handleFiles(2,this.files)">
+        <input type="file" style="display:none" id="file-2" accept=".pdf,.xlsx,.xls,.docx,.jpg,.jpeg,.png" onchange="handleFiles(2,this.files)">
         <div class="upload-zone-icon">📁</div>
-        <div class="upload-zone-text">クリックまたはドラッグ＆ドロップ</div>
-        <div class="upload-zone-sub">PDF / JPG / PNG（最大 20MB）</div>
+        <div class="upload-zone-text">タップしてファイルを選択</div>
+        <div class="upload-zone-sub">PDF / JPG / PNG（最大20MB）</div>
       </div>
       <div class="file-list" id="files-2"></div>
+    </div>
 
-      <!-- 書類4: 差戻し -->
-      <div class="doc-item">
+    <!-- 書類4: 差戻し -->
+    <div class="doc-item">
+      <div class="doc-main">
         <div class="doc-check check-return">↩</div>
         <div class="doc-info">
           <div class="doc-name">ITツール導入見積書</div>
-          <div class="doc-note">⚠ 差戻し: 金額の内訳を明記して再提出してください</div>
+          <div class="doc-note" style="color:#DC2626">⚠ 差戻し: 金額の内訳を明記して再提出してください</div>
         </div>
         <span class="doc-badge b-return">差戻し</span>
-        <button class="upload-btn" onclick="toggleUpload(3)">再アップロード</button>
+      </div>
+      <div class="doc-footer">
+        <button class="upload-btn" style="border-color:#DC2626;color:#DC2626" onclick="toggleUpload(3)">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+          修正ファイルを再アップロード
+        </button>
       </div>
       <div class="upload-zone" id="zone-3" onclick="triggerFileInput(3)" ondragover="dragOver(event,3)" ondragleave="dragLeave(3)" ondrop="dropFile(event,3)">
-        <input type="file" class="file-input-hidden" id="file-3" accept=".pdf,.xlsx,.xls,.docx,.jpg,.jpeg,.png" onchange="handleFiles(3,this.files)">
+        <input type="file" style="display:none" id="file-3" accept=".pdf,.xlsx,.xls,.docx,.jpg,.jpeg,.png" onchange="handleFiles(3,this.files)">
         <div class="upload-zone-icon">📁</div>
-        <div class="upload-zone-text">修正したファイルをアップロード</div>
-        <div class="upload-zone-sub">PDF / Excel / Word / JPG / PNG（最大 20MB）</div>
+        <div class="upload-zone-text">修正したファイルを選択</div>
+        <div class="upload-zone-sub">PDF / Excel / Word / JPG / PNG（最大20MB）</div>
       </div>
       <div class="file-list" id="files-3"></div>
-
     </div>
+
   </div>
 
   <!-- 提出履歴 -->
-  <div class="section">
-    <div class="section-title">📋 提出履歴</div>
-    <div class="card">
-      <div class="history-item">
-        <div class="history-date">2024/07/08 14:32</div>
-        <div class="history-name">賃金台帳_2023.pdf</div>
-        <span class="doc-badge b-done">提出済</span>
-      </div>
-      <div class="history-item">
-        <div class="history-date">2024/07/02 10:15</div>
-        <div class="history-name">見積書_ITツール.xlsx</div>
-        <span class="doc-badge b-return">差戻し</span>
-      </div>
+  <div class="section-title">📋 提出履歴</div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="history-item">
+      <div class="history-date">07/08 14:32</div>
+      <div class="history-name">賃金台帳_2023.pdf</div>
+      <span class="doc-badge b-done">提出済</span>
+    </div>
+    <div class="history-item">
+      <div class="history-date">07/02 10:15</div>
+      <div class="history-name">見積書_ITツール.xlsx</div>
+      <span class="doc-badge b-return">差戻し</span>
     </div>
   </div>
 
-  <!-- 担当者情報 -->
-  <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:16px;text-align:center;margin-bottom:24px">
-    <div style="font-size:12px;font-weight:600;color:var(--text-3);margin-bottom:8px">ご不明な点はお気軽に</div>
-    <div style="font-size:14px;font-weight:600;color:var(--text)">担当: 田中 一郎</div>
-    <div style="font-size:12px;color:var(--text-2);margin-top:4px">03-xxxx-xxxx / tanaka@example.com</div>
-    <button onclick="toast('LINEでお問い合わせの準備ができました','success')" style="margin-top:12px;background:#06C755;color:#fff;border:none;border-radius:var(--radius-sm);padding:8px 20px;font-size:13px;font-weight:500;cursor:pointer;width:100%">
+  <!-- 担当者連絡 -->
+  <div class="contact-card">
+    <div style="font-size:12px;font-weight:600;color:var(--text-3);margin-bottom:6px">ご不明な点はお気軽に</div>
+    <div style="font-size:15px;font-weight:700;color:var(--text)">担当: 田中 一郎</div>
+    <div style="font-size:12px;color:var(--text-2);margin-top:3px">03-xxxx-xxxx / tanaka@example.com</div>
+    <button class="line-btn" onclick="toast('LINEでお問い合わせできます','success')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg>
       LINE でお問い合わせ
     </button>
   </div>
 
-</div><!-- /main -->
+</div>
 
-<!-- Toast -->
 <div class="toast-container" id="toasts"></div>
 
 <script>
-// ─── Upload toggle ───────────────────────────────────────────
 function toggleUpload(idx) {
   const zone = document.getElementById('zone-' + idx);
   const isOpen = zone.classList.contains('open');
   document.querySelectorAll('.upload-zone').forEach(z => z.classList.remove('open'));
-  if (!isOpen) zone.classList.add('open');
+  if (!isOpen) { zone.classList.add('open'); }
 }
-
 function triggerFileInput(idx) { document.getElementById('file-' + idx).click(); }
-
-// ─── File handling ───────────────────────────────────────────
 function handleFiles(idx, files) {
   const list = document.getElementById('files-' + idx);
   Array.from(files).forEach(f => {
-    if (f.size > 20 * 1024 * 1024) { toast('ファイルが20MBを超えています: ' + f.name, 'error'); return; }
+    if (f.size > 20 * 1024 * 1024) { toast('ファイルが20MBを超えています', 'error'); return; }
     const chip = document.createElement('div');
     chip.className = 'file-chip';
-    chip.innerHTML = `<span style="font-size:16px">${fileIcon(f.name)}</span><span class="file-chip-name">${f.name}</span><span style="font-size:11px;color:var(--green)">${formatSize(f.size)}</span><button class="file-chip-remove" onclick="this.parentElement.remove()">✕</button>`;
+    chip.innerHTML = `<span class="file-chip-icon">${fileIcon(f.name)}</span><span class="file-chip-name">${f.name}</span><span class="file-chip-size">${formatSize(f.size)}</span><button class="file-chip-remove" onclick="this.parentElement.remove()">✕</button>`;
     list.appendChild(chip);
   });
   document.getElementById('zone-' + idx).classList.remove('open');
-  simulateUpload(idx);
+  setTimeout(() => toast('ファイルをアップロードしました ✓', 'success'), 600);
 }
-
 function fileIcon(name) {
   const ext = name.split('.').pop().toLowerCase();
-  if (['pdf'].includes(ext)) return '📄';
+  if (ext === 'pdf') return '📄';
   if (['xlsx','xls'].includes(ext)) return '📊';
   if (['docx','doc'].includes(ext)) return '📝';
   if (['jpg','jpeg','png'].includes(ext)) return '🖼';
   return '📁';
 }
-function formatSize(bytes) {
-  if (bytes < 1024) return bytes + 'B';
-  if (bytes < 1024*1024) return Math.round(bytes/1024) + 'KB';
-  return (bytes/1024/1024).toFixed(1) + 'MB';
+function formatSize(b) {
+  if (b < 1024) return b + 'B';
+  if (b < 1048576) return Math.round(b/1024) + 'KB';
+  return (b/1048576).toFixed(1) + 'MB';
 }
-
-function simulateUpload(idx) {
-  setTimeout(() => toast('ファイルをアップロードしました ✓', 'success'), 800);
-}
-
-// ─── Drag & drop ─────────────────────────────────────────────
 function dragOver(e, idx) { e.preventDefault(); document.getElementById('zone-'+idx).classList.add('drag'); }
 function dragLeave(idx)    { document.getElementById('zone-'+idx).classList.remove('drag'); }
 function dropFile(e, idx)  { e.preventDefault(); dragLeave(idx); handleFiles(idx, e.dataTransfer.files); }
 
-// ─── Toast ───────────────────────────────────────────────────
-function toast(msg, type = '') {
+function toast(msg, type='') {
   const c = document.getElementById('toasts');
   const t = document.createElement('div');
   t.className = 'toast ' + type;
-  t.textContent = (type==='success'?'✓ ':type==='error'?'✕ ':'') + msg;
-  c.appendChild(t);
-  setTimeout(() => t.remove(), 3500);
+  t.textContent = (type==='success'?'✓ ':type==='error'?'✕ ':'')+msg;
+  c.appendChild(t); setTimeout(()=>t.remove(), 3000);
 }
 </script>
 </body>
