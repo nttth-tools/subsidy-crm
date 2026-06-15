@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>補助金CRM — 管理画面</title>
+<style>
+/* ─── Reset & Base ─────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg:        #F7F6F3;
+  --surface:   #FFFFFF;
+  --border:    #E4E2DC;
+  --border-md: #C8C5BC;
+  --text:      #1A1916;
+  --text-2:    #6B6860;
+  --text-3:    #9B9890;
+  --accent:    #2563EB;
+  --accent-bg: #EFF4FF;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow:    0 1px 3px rgba(0,0,0,.07), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.09), 0 2px 4px rgba(0,0,0,.05);
+
+  /* ステータス色 */
+  --s-initial:   #6B6860; --s-initial-bg:   #F1F0EC;
+  --s-waiting:   #B45309; --s-waiting-bg:   #FEF3C7;
+  --s-submitted: #1D4ED8; --s-submitted-bg: #DBEAFE;
+  --s-returned:  #DC2626; --s-returned-bg:  #FEE2E2;
+  --s-applying:  #7C3AED; --s-applying-bg:  #EDE9FE;
+  --s-adopted:   #15803D; --s-adopted-bg:   #DCFCE7;
+  --s-effect1:   #EA580C; --s-effect1-bg:   #FFEDD5;
+  --s-effect2:   #C2410C; --s-effect2-bg:   #FED7AA;
+  --s-done:      #166534; --s-done-bg:      #BBF7D0;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ─── Layout ────────────────────────────────────────────────── */
+.layout { display: flex; min-height: 100vh; }
+
+/* ─── Sidebar ───────────────────────────────────────────────── */
+.sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+.sidebar-logo {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-logo .logo-mark {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.3px;
+}
+.sidebar-logo .logo-sub {
+  font-size: 11px;
+  color: var(--text-3);
+  margin-top: 2px;
+}
+.sidebar-nav { padding: 12px 10px; flex: 1; }
+.nav-section-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-3);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  padding: 10px 10px 4px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-2);
+  transition: background .15s, color .15s;
+  margin-bottom: 2px;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+}
+.nav-item:hover { background: var(--bg); color: var(--text); }
+.nav-item.active { background: var(--accent-bg); color: var(--accent); font-weight: 500; }
+.nav-item svg { flex-shrink: 0; opacity: .7; }
+.nav-item.active svg { opacity: 1; }
+
+.sidebar-bottom {
+  padding: 12px 10px;
+  border-top: 1px solid var(--border);
+}
+.user-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+}
+.avatar {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--accent-bg);
+  color: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 600;
+  flex-shrink: 0;
+}
+
+/* ─── Main ──────────────────────────────────────────────────── */
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+/* ─── Header ────────────────────────────────────────────────── */
+.header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 28px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.header-title { font-size: 15px; font-weight: 600; color: var(--text); }
+.header-actions { display: flex; gap: 8px; align-items: center; }
+
+/* ─── Buttons ───────────────────────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all .15s;
+  line-height: 1;
+  text-decoration: none;
+}
+.btn-primary {
+  background: var(--accent); color: #fff;
+  border-color: var(--accent);
+}
+.btn-primary:hover { background: #1D4ED8; }
+.btn-ghost {
+  background: transparent; color: var(--text-2);
+  border-color: var(--border);
+}
+.btn-ghost:hover { background: var(--bg); color: var(--text); border-color: var(--border-md); }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+.btn-line {
+  background: #06C755; color: #fff; border-color: #06C755;
+}
+.btn-line:hover { background: #05B24C; }
+
+/* ─── Content pages ─────────────────────────────────────────── */
+.page { display: none; padding: 24px 28px; }
+.page.active { display: block; }
+
+/* ─── Stats row ─────────────────────────────────────────────── */
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+}
+.stat-card .stat-label { font-size: 11px; color: var(--text-3); font-weight: 500; margin-bottom: 6px; }
+.stat-card .stat-val { font-size: 26px; font-weight: 600; color: var(--text); line-height: 1; }
+.stat-card .stat-sub { font-size: 11px; color: var(--text-3); margin-top: 4px; }
+
+/* ─── Table ─────────────────────────────────────────────────── */
+.table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.table-header {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.table-header-title { font-size: 13px; font-weight: 600; color: var(--text); }
+.search-input {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  color: var(--text);
+  background: var(--bg);
+  outline: none;
+  width: 200px;
+  transition: border-color .15s;
+}
+.search-input:focus { border-color: var(--accent); background: var(--surface); }
+table { width: 100%; border-collapse: collapse; }
+th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-3);
+  letter-spacing: .04em;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  text-transform: uppercase;
+}
+td { padding: 12px 14px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #FAFAF8; }
+.tr-link { cursor: pointer; }
+
+/* ─── Status badge ──────────────────────────────────────────── */
+.status-badge {
+  display: inline-flex; align-items: center;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.s-初回対応   { background: var(--s-initial-bg);   color: var(--s-initial); }
+.s-書類待ち   { background: var(--s-waiting-bg);   color: var(--s-waiting); }
+.s-提出済     { background: var(--s-submitted-bg); color: var(--s-submitted); }
+.s-差戻し     { background: var(--s-returned-bg);  color: var(--s-returned); }
+.s-申請中     { background: var(--s-applying-bg);  color: var(--s-applying); }
+.s-採択       { background: var(--s-adopted-bg);   color: var(--s-adopted); }
+.s-効果報告待ち { background: var(--s-effect1-bg); color: var(--s-effect1); }
+.s-効果報告中  { background: var(--s-effect2-bg);  color: var(--s-effect2); }
+.s-完了       { background: var(--s-done-bg);      color: var(--s-done); }
+
+.doc-未提出   { background: #FEF3C7; color: #B45309; }
+.doc-提出済   { background: #DBEAFE; color: #1D4ED8; }
+.doc-差戻し   { background: #FEE2E2; color: #DC2626; }
+.doc-承認済   { background: #DCFCE7; color: #15803D; }
+
+/* ─── Detail panel ──────────────────────────────────────────── */
+.detail-layout { display: grid; grid-template-columns: 1fr 340px; gap: 16px; }
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.panel-head {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.panel-head-title { font-size: 13px; font-weight: 600; }
+.panel-body { padding: 18px; }
+
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.info-item .label { font-size: 11px; color: var(--text-3); font-weight: 500; margin-bottom: 3px; }
+.info-item .value { font-size: 13px; color: var(--text); }
+
+/* ─── Status select ─────────────────────────────────────────── */
+.status-select {
+  appearance: none;
+  padding: 6px 32px 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%239B9890'/%3E%3C/svg%3E") no-repeat right 10px center;
+  color: var(--text);
+  transition: border-color .15s;
+  outline: none;
+}
+.status-select:focus { border-color: var(--accent); }
+
+/* ─── Doc checklist ─────────────────────────────────────────── */
+.doc-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.doc-item:last-child { border-bottom: none; }
+.doc-icon { font-size: 16px; flex-shrink: 0; }
+.doc-info { flex: 1; min-width: 0; }
+.doc-name { font-size: 13px; color: var(--text); }
+.doc-cat { font-size: 11px; color: var(--text-3); }
+.doc-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+.doc-status-sel {
+  appearance: none;
+  padding: 4px 24px 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%239B9890'/%3E%3C/svg%3E") no-repeat right 6px center;
+  outline: none;
+}
+
+/* ─── Timeline ──────────────────────────────────────────────── */
+.timeline { display: flex; flex-direction: column; gap: 0; }
+.tl-item { display: flex; gap: 12px; padding-bottom: 16px; position: relative; }
+.tl-item::before {
+  content: '';
+  position: absolute;
+  left: 15px; top: 28px;
+  width: 1px;
+  height: calc(100% - 12px);
+  background: var(--border);
+}
+.tl-item:last-child::before { display: none; }
+.tl-dot {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  font-size: 12px;
+}
+.tl-body { flex: 1; }
+.tl-body .tl-title { font-size: 13px; font-weight: 500; color: var(--text); }
+.tl-body .tl-time { font-size: 11px; color: var(--text-3); margin-top: 1px; }
+
+/* ─── Notice ────────────────────────────────────────────────── */
+.notice-section { margin-bottom: 24px; }
+.notice-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.deadline-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.deadline-item:last-child { border-bottom: none; }
+.deadline-days {
+  font-size: 18px; font-weight: 700; min-width: 44px; text-align: center;
+}
+.days-urgent { color: #DC2626; }
+.days-warn   { color: #B45309; }
+.days-ok     { color: #15803D; }
+
+/* ─── Empty state ───────────────────────────────────────────── */
+.empty {
+  text-align: center; padding: 48px 20px;
+  color: var(--text-3);
+}
+.empty-icon { font-size: 36px; margin-bottom: 12px; }
+.empty p { font-size: 13px; }
+
+/* ─── Modal ─────────────────────────────────────────────────── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.4);
+  display: none; align-items: center; justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  width: 100%; max-width: 480px;
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+.modal-head {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.modal-head h3 { font-size: 14px; font-weight: 600; }
+.modal-close { background: none; border: none; cursor: pointer; color: var(--text-3); font-size: 18px; line-height: 1; padding: 2px; }
+.modal-body { padding: 20px; }
+.modal-footer { padding: 14px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+
+/* ─── Form ──────────────────────────────────────────────────── */
+.form-group { margin-bottom: 14px; }
+.form-label { font-size: 12px; font-weight: 500; color: var(--text-2); margin-bottom: 5px; display: block; }
+.form-input, .form-select, .form-textarea {
+  width: 100%; padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13px; color: var(--text);
+  background: var(--surface);
+  outline: none;
+  transition: border-color .15s;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
+.form-textarea { resize: vertical; min-height: 80px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* ─── Toast ─────────────────────────────────────────────────── */
+.toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 2000; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  background: var(--text);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  box-shadow: var(--shadow-md);
+  animation: slideIn .2s ease;
+  display: flex; align-items: center; gap: 8px;
+}
+.toast.success { background: #15803D; }
+.toast.error   { background: #DC2626; }
+@keyframes slideIn { from { transform: translateY(8px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+/* ─── Breadcrumb ────────────────────────────────────────────── */
+.breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-3); margin-bottom: 18px; }
+.breadcrumb a { color: var(--accent); cursor: pointer; text-decoration: none; }
+.breadcrumb span { color: var(--text-3); }
+
+/* ─── Pill filter ────────────────────────────────────────────── */
+.filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+.filter-pill {
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  font-size: 12px;
+  cursor: pointer;
+  background: var(--surface);
+  color: var(--text-2);
+  transition: all .15s;
+  white-space: nowrap;
+}
+.filter-pill:hover { border-color: var(--accent); color: var(--accent); }
+.filter-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <!-- ─── Sidebar ─────────────────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">補助金 CRM</div>
+      <div class="logo-sub">IT導入補助金 管理システム</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">メニュー</div>
+      <button class="nav-item active" onclick="navigate('dashboard')">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        ダッシュボード
+      </button>
+      <button class="nav-item" onclick="navigate('customers')">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a6 6 0 0 1 6-6h2"/><circle cx="19" cy="15" r="3"/><path d="M19 12v3l2 2"/></svg>
+        顧客一覧
+      </button>
+      <button class="nav-item" onclick="navigate('cases')">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        案件一覧
+      </button>
+      <button class="nav-item" onclick="navigate('deadlines')">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        期限管理
+      </button>
+      <div class="nav-section-label" style="margin-top:8px">連携</div>
+      <button class="nav-item" onclick="navigate('line')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg>
+        LINE通知
+      </button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="user-pill">
+        <div class="avatar">田</div>
+        <div>
+          <div style="font-size:12px;font-weight:500">田中 一郎</div>
+          <div style="font-size:11px;color:var(--text-3)">管理者</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ─── Main ─────────────────────────────────────────────── -->
+  <div class="main">
+
+    <!-- ─── Header ─── -->
+    <header class="header">
+      <div class="header-title" id="header-title">ダッシュボード</div>
+      <div class="header-actions">
+        <button class="btn btn-ghost btn-sm" onclick="openModal('modal-customer')">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          顧客を追加
+        </button>
+      </div>
+    </header>
+
+    <!-- ─── Dashboard ─── -->
+    <div id="page-dashboard" class="page active">
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">顧客数</div>
+          <div class="stat-val">12</div>
+          <div class="stat-sub">今月 +2</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">進行中案件</div>
+          <div class="stat-val">8</div>
+          <div class="stat-sub">書類待ち 3件</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">今月の期限</div>
+          <div class="stat-val" style="color:#B45309">4</div>
+          <div class="stat-sub">うち7日以内 2件</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">採択件数</div>
+          <div class="stat-val" style="color:#15803D">3</div>
+          <div class="stat-sub">採択率 75%</div>
+        </div>
+      </div>
+
+      <!-- 期限が近い案件 -->
+      <div class="notice-section">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <div style="font-size:13px;font-weight:600">⚠ 期限が近い案件</div>
+        </div>
+        <div class="notice-card">
+          <div class="deadline-item">
+            <div class="deadline-days days-urgent">3日</div>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:500">有限会社テスト工業 — IT導入補助金 インボイス枠</div>
+              <div style="font-size:11px;color:var(--text-3)">期限: 2024年7月15日 / 担当: 田中一郎</div>
+            </div>
+            <span class="status-badge s-申請中">申請中</span>
+            <button class="btn btn-line btn-sm" onclick="openLineModal('有限会社テスト工業')">LINE通知</button>
+          </div>
+          <div class="deadline-item">
+            <div class="deadline-days days-warn">12日</div>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:500">株式会社サンプル商事 — IT導入補助金 通常枠</div>
+              <div style="font-size:11px;color:var(--text-3)">期限: 2024年7月31日 / 担当: 田中一郎</div>
+            </div>
+            <span class="status-badge s-書類待ち">書類待ち</span>
+            <button class="btn btn-line btn-sm" onclick="openLineModal('株式会社サンプル商事')">LINE通知</button>
+          </div>
+          <div class="deadline-item">
+            <div class="deadline-days days-ok">48日</div>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:500">鈴木建設株式会社 — ものづくり補助金</div>
+              <div style="font-size:11px;color:var(--text-3)">期限: 2024年9月30日 / 担当: 佐藤美咲</div>
+            </div>
+            <span class="status-badge s-採択">採択</span>
+            <button class="btn btn-line btn-sm" onclick="openLineModal('鈴木建設株式会社')">LINE通知</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ステータス別 -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div style="font-size:13px;font-weight:600">全案件 ステータス別</div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px">
+        <span class="status-badge s-初回対応" style="padding:5px 12px;font-size:12px">初回対応 1</span>
+        <span class="status-badge s-書類待ち" style="padding:5px 12px;font-size:12px">書類待ち 3</span>
+        <span class="status-badge s-提出済" style="padding:5px 12px;font-size:12px">提出済 1</span>
+        <span class="status-badge s-差戻し" style="padding:5px 12px;font-size:12px">差戻し 1</span>
+        <span class="status-badge s-申請中" style="padding:5px 12px;font-size:12px">申請中 2</span>
+        <span class="status-badge s-採択" style="padding:5px 12px;font-size:12px">採択 1</span>
+        <span class="status-badge s-効果報告待ち" style="padding:5px 12px;font-size:12px">効果報告待ち 0</span>
+        <span class="status-badge s-完了" style="padding:5px 12px;font-size:12px">完了 3</span>
+      </div>
+    </div>
+
+    <!-- ─── 顧客一覧 ─── -->
+    <div id="page-customers" class="page">
+      <div class="filter-row" id="customer-filters">
+        <span class="filter-pill active" onclick="filterCustomers(this,'')">すべて</span>
+        <span class="filter-pill" onclick="filterCustomers(this,'書類待ち')">書類待ち</span>
+        <span class="filter-pill" onclick="filterCustomers(this,'申請中')">申請中</span>
+        <span class="filter-pill" onclick="filterCustomers(this,'採択')">採択</span>
+        <span class="filter-pill" onclick="filterCustomers(this,'完了')">完了</span>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header">
+          <div class="table-header-title">顧客一覧 <span style="color:var(--text-3);font-weight:400;font-size:12px">3件</span></div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input type="search" class="search-input" placeholder="会社名 / 担当者で検索…" oninput="searchCustomers(this.value)">
+            <button class="btn btn-primary btn-sm" onclick="openModal('modal-customer')">
+              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              追加
+            </button>
+          </div>
+        </div>
+        <table id="customer-table">
+          <thead>
+            <tr>
+              <th>会社名 / 担当者</th>
+              <th>補助金種類</th>
+              <th>申請回</th>
+              <th>担当</th>
+              <th>期限</th>
+              <th>ステータス</th>
+              <th>書類</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="customer-tbody">
+            <tr class="tr-link" onclick="showDetail('yamada')" data-status="書類待ち">
+              <td>
+                <div style="font-weight:500">株式会社サンプル商事</div>
+                <div style="font-size:11px;color:var(--text-3)">山田 太郎 / yamada@sample.co.jp</div>
+              </td>
+              <td style="font-size:12px;color:var(--text-2)">IT導入補助金 通常枠</td>
+              <td style="font-size:12px;color:var(--text-2)">2024年度 第3回</td>
+              <td style="font-size:12px">田中 一郎</td>
+              <td style="font-size:12px"><span style="color:#B45309;font-weight:500">7/31</span></td>
+              <td><span class="status-badge s-書類待ち">書類待ち</span></td>
+              <td>
+                <span style="font-size:12px;color:var(--text-3)">1/4 提出済</span>
+              </td>
+              <td>
+                <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();showDetail('yamada')">詳細</button>
+              </td>
+            </tr>
+            <tr class="tr-link" onclick="showDetail('sato')" data-status="申請中">
+              <td>
+                <div style="font-weight:500">有限会社テスト工業</div>
+                <div style="font-size:11px;color:var(--text-3)">佐藤 花子 / sato@test-kogyo.jp</div>
+              </td>
+              <td style="font-size:12px;color:var(--text-2)">IT導入補助金 インボイス枠</td>
+              <td style="font-size:12px;color:var(--text-2)">2024年度 第2回</td>
+              <td style="font-size:12px">田中 一郎</td>
+              <td style="font-size:12px"><span style="color:#DC2626;font-weight:500">7/15</span></td>
+              <td><span class="status-badge s-申請中">申請中</span></td>
+              <td><span style="font-size:12px;color:var(--text-3)">2/3 提出済</span></td>
+              <td><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();showDetail('sato')">詳細</button></td>
+            </tr>
+            <tr class="tr-link" onclick="showDetail('suzuki')" data-status="採択">
+              <td>
+                <div style="font-weight:500">鈴木建設株式会社</div>
+                <div style="font-size:11px;color:var(--text-3)">鈴木 次郎 / suzuki@suzuki-const.co.jp</div>
+              </td>
+              <td style="font-size:12px;color:var(--text-2)">ものづくり補助金</td>
+              <td style="font-size:12px;color:var(--text-2)">第17次</td>
+              <td style="font-size:12px">佐藤 美咲</td>
+              <td style="font-size:12px;color:var(--text-3)">9/30</td>
+              <td><span class="status-badge s-採択">採択</span></td>
+              <td><span style="font-size:12px;color:var(--text-3)">2/3 提出済</span></td>
+              <td><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();showDetail('suzuki')">詳細</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ─── 顧客詳細 ─── -->
+    <div id="page-detail" class="page">
+      <div class="breadcrumb">
+        <a onclick="navigate('customers')">顧客一覧</a>
+        <span>›</span>
+        <span id="detail-company-bc">株式会社サンプル商事</span>
+      </div>
+
+      <div class="detail-layout">
+        <!-- 左: 案件情報 + 書類 -->
+        <div style="display:flex;flex-direction:column;gap:16px">
+
+          <!-- 基本情報 -->
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-head-title" id="detail-company">株式会社サンプル商事</div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <span class="status-badge s-書類待ち" id="detail-status-badge">書類待ち</span>
+                <button class="btn btn-ghost btn-sm" onclick="openLineModal('株式会社サンプル商事')">
+                  LINE通知
+                </button>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="info-grid">
+                <div class="info-item">
+                  <div class="label">担当者</div>
+                  <div class="value" id="d-name">山田 太郎</div>
+                </div>
+                <div class="info-item">
+                  <div class="label">電話番号</div>
+                  <div class="value" id="d-phone">03-1234-5678</div>
+                </div>
+                <div class="info-item">
+                  <div class="label">メール</div>
+                  <div class="value" id="d-email" style="color:var(--accent)">yamada@sample.co.jp</div>
+                </div>
+                <div class="info-item">
+                  <div class="label">LINE連携</div>
+                  <div class="value" id="d-line"><span style="color:#06C755;font-weight:500">● 連携済み</span></div>
+                </div>
+                <div class="info-item">
+                  <div class="label">補助金種類</div>
+                  <div class="value" id="d-subsidy">IT導入補助金 通常枠</div>
+                </div>
+                <div class="info-item">
+                  <div class="label">申請回</div>
+                  <div class="value" id="d-round">2024年度 第3回</div>
+                </div>
+                <div class="info-item">
+                  <div class="label">自社担当</div>
+                  <div class="value" id="d-assignee">田中 一郎</div>
+                </div>
+                <div class="info-item">
+                  <div class="label">提出期限</div>
+                  <div class="value" id="d-deadline" style="color:#B45309;font-weight:500">2024年7月31日</div>
+                </div>
+              </div>
+
+              <!-- ステータス変更 -->
+              <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border)">
+                <div style="font-size:12px;font-weight:500;color:var(--text-2);margin-bottom:8px">ステータスを変更</div>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                  <select class="status-select" id="status-changer" onchange="changeStatus(this.value)">
+                    <option>初回対応</option>
+                    <option selected>書類待ち</option>
+                    <option>提出済</option>
+                    <option>差戻し</option>
+                    <option>申請中</option>
+                    <option>採択</option>
+                    <option>効果報告待ち</option>
+                    <option>効果報告中</option>
+                    <option>完了</option>
+                  </select>
+                  <button class="btn btn-primary btn-sm" onclick="saveStatus()">保存</button>
+                  <div style="flex:1"></div>
+                  <div style="font-size:11px;color:var(--text-3)">採択状況: <span style="font-weight:500;color:var(--text-2)">未申請</span></div>
+                  <div style="font-size:11px;color:var(--text-3)">効果報告: <span style="font-weight:500;color:var(--text-2)">未着手</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 必要書類チェックリスト -->
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-head-title">📄 必要書類</div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <span style="font-size:11px;color:var(--text-3)" id="doc-progress">1 / 4 提出済</span>
+                <button class="btn btn-ghost btn-sm" onclick="openModal('modal-add-doc')">＋ 書類追加</button>
+              </div>
+            </div>
+            <div class="panel-body" style="padding:0 18px">
+              <div id="doc-list">
+                <div class="doc-item">
+                  <div class="doc-icon">📋</div>
+                  <div class="doc-info">
+                    <div class="doc-name">直近2期分の決算書</div>
+                    <div class="doc-cat">決算書</div>
+                  </div>
+                  <div class="doc-actions">
+                    <span class="status-badge doc-未提出" style="font-size:11px">未提出</span>
+                    <select class="doc-status-sel" onchange="changeDocStatus(this,0)">
+                      <option>未提出</option><option>提出済</option><option>差戻し</option><option>承認済</option>
+                    </select>
+                    <button class="btn btn-ghost btn-sm">催促</button>
+                  </div>
+                </div>
+                <div class="doc-item">
+                  <div class="doc-icon">💰</div>
+                  <div class="doc-info">
+                    <div class="doc-name">直近1年分の賃金台帳</div>
+                    <div class="doc-cat">賃金台帳</div>
+                  </div>
+                  <div class="doc-actions">
+                    <span class="status-badge doc-提出済" style="font-size:11px">提出済</span>
+                    <select class="doc-status-sel" onchange="changeDocStatus(this,1)">
+                      <option>未提出</option><option selected>提出済</option><option>差戻し</option><option>承認済</option>
+                    </select>
+                    <button class="btn btn-ghost btn-sm">催促</button>
+                  </div>
+                </div>
+                <div class="doc-item">
+                  <div class="doc-icon">🏢</div>
+                  <div class="doc-info">
+                    <div class="doc-name">履歴事項全部証明書（3ヶ月以内）</div>
+                    <div class="doc-cat">履歴事項全部証明書</div>
+                  </div>
+                  <div class="doc-actions">
+                    <span class="status-badge doc-未提出" style="font-size:11px">未提出</span>
+                    <select class="doc-status-sel" onchange="changeDocStatus(this,2)">
+                      <option>未提出</option><option>提出済</option><option>差戻し</option><option>承認済</option>
+                    </select>
+                    <button class="btn btn-ghost btn-sm">催促</button>
+                  </div>
+                </div>
+                <div class="doc-item">
+                  <div class="doc-icon">📝</div>
+                  <div class="doc-info">
+                    <div class="doc-name">ITツール導入見積書</div>
+                    <div class="doc-cat">見積書</div>
+                  </div>
+                  <div class="doc-actions">
+                    <span class="status-badge doc-未提出" style="font-size:11px">未提出</span>
+                    <select class="doc-status-sel" onchange="changeDocStatus(this,3)">
+                      <option>未提出</option><option>提出済</option><option>差戻し</option><option>承認済</option>
+                    </select>
+                    <button class="btn btn-ghost btn-sm">催促</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右: タイムライン + LINE送信 -->
+        <div style="display:flex;flex-direction:column;gap:16px">
+
+          <!-- LINE通知パネル -->
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-head-title">📲 LINE通知を送る</div>
+            </div>
+            <div class="panel-body">
+              <div style="font-size:12px;color:var(--text-3);margin-bottom:10px">宛先: 山田 太郎（連携済み）</div>
+              <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px">
+                <button class="btn btn-ghost" style="justify-content:flex-start;text-align:left;font-size:12px" onclick="setTemplate('書類催促')">
+                  📎 書類提出の催促
+                </button>
+                <button class="btn btn-ghost" style="justify-content:flex-start;text-align:left;font-size:12px" onclick="setTemplate('期限リマインダー')">
+                  ⏰ 期限リマインダー
+                </button>
+                <button class="btn btn-ghost" style="justify-content:flex-start;text-align:left;font-size:12px" onclick="setTemplate('ステータス更新')">
+                  ✅ ステータス更新のお知らせ
+                </button>
+              </div>
+              <textarea id="line-msg-area" class="form-textarea" style="font-size:12px;min-height:90px" placeholder="メッセージを入力…"></textarea>
+              <button class="btn btn-line" style="width:100%;justify-content:center;margin-top:8px" onclick="sendLine()">
+                送信
+              </button>
+            </div>
+          </div>
+
+          <!-- アクティビティログ -->
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-head-title">アクティビティ</div>
+            </div>
+            <div class="panel-body">
+              <div class="timeline">
+                <div class="tl-item">
+                  <div class="tl-dot">📤</div>
+                  <div class="tl-body">
+                    <div class="tl-title">書類「賃金台帳」が提出されました</div>
+                    <div class="tl-time">2024/07/08 14:32</div>
+                  </div>
+                </div>
+                <div class="tl-item">
+                  <div class="tl-dot">📲</div>
+                  <div class="tl-body">
+                    <div class="tl-title">LINE通知を送信しました</div>
+                    <div class="tl-time">2024/07/05 10:15 — 書類催促</div>
+                  </div>
+                </div>
+                <div class="tl-item">
+                  <div class="tl-dot">🔄</div>
+                  <div class="tl-body">
+                    <div class="tl-title">ステータスを「初回対応」→「書類待ち」に変更</div>
+                    <div class="tl-time">2024/07/01 09:00 — 田中一郎</div>
+                  </div>
+                </div>
+                <div class="tl-item">
+                  <div class="tl-dot">👤</div>
+                  <div class="tl-body">
+                    <div class="tl-title">案件を作成しました</div>
+                    <div class="tl-time">2024/06/28 11:20 — 田中一郎</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── 案件一覧 ─── -->
+    <div id="page-cases" class="page">
+      <div class="table-wrap">
+        <div class="table-header">
+          <div class="table-header-title">全案件</div>
+          <input type="search" class="search-input" placeholder="会社名 / 補助金で検索…">
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>会社名</th><th>補助金</th><th>担当</th><th>期限</th><th>ステータス</th><th>採択</th><th>効果報告</th><th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="tr-link" onclick="showDetail('yamada')">
+              <td><div style="font-weight:500">株式会社サンプル商事</div></td>
+              <td style="font-size:12px">IT導入補助金 通常枠</td>
+              <td style="font-size:12px">田中一郎</td>
+              <td style="font-size:12px;color:#B45309;font-weight:500">7/31</td>
+              <td><span class="status-badge s-書類待ち">書類待ち</span></td>
+              <td style="font-size:12px;color:var(--text-3)">未申請</td>
+              <td style="font-size:12px;color:var(--text-3)">未着手</td>
+              <td><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();showDetail('yamada')">詳細</button></td>
+            </tr>
+            <tr class="tr-link" onclick="showDetail('sato')">
+              <td><div style="font-weight:500">有限会社テスト工業</div></td>
+              <td style="font-size:12px">IT導入補助金 インボイス枠</td>
+              <td style="font-size:12px">田中一郎</td>
+              <td style="font-size:12px;color:#DC2626;font-weight:500">7/15</td>
+              <td><span class="status-badge s-申請中">申請中</span></td>
+              <td style="font-size:12px;color:var(--s-applying)">審査中</td>
+              <td style="font-size:12px;color:var(--text-3)">未着手</td>
+              <td><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();showDetail('sato')">詳細</button></td>
+            </tr>
+            <tr class="tr-link" onclick="showDetail('suzuki')">
+              <td><div style="font-weight:500">鈴木建設株式会社</div></td>
+              <td style="font-size:12px">ものづくり補助金</td>
+              <td style="font-size:12px">佐藤美咲</td>
+              <td style="font-size:12px;color:var(--text-3)">9/30</td>
+              <td><span class="status-badge s-採択">採択</span></td>
+              <td style="font-size:12px;color:var(--s-adopted);font-weight:500">採択</td>
+              <td style="font-size:12px;color:var(--s-effect2);font-weight:500">書類収集中</td>
+              <td><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();showDetail('suzuki')">詳細</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ─── 期限管理 ─── -->
+    <div id="page-deadlines" class="page">
+      <div class="table-wrap">
+        <div class="table-header"><div class="table-header-title">期限管理</div></div>
+        <table>
+          <thead><tr><th>残日数</th><th>会社名</th><th>補助金</th><th>期限</th><th>ステータス</th><th>担当</th><th>LINE</th></tr></thead>
+          <tbody>
+            <tr><td><span style="font-weight:700;color:#DC2626">3日</span></td><td>有限会社テスト工業</td><td style="font-size:12px">インボイス枠</td><td style="font-size:12px;color:#DC2626;font-weight:500">7/15</td><td><span class="status-badge s-申請中">申請中</span></td><td style="font-size:12px">田中一郎</td><td><button class="btn btn-line btn-sm" onclick="openLineModal('有限会社テスト工業')">通知</button></td></tr>
+            <tr><td><span style="font-weight:700;color:#B45309">12日</span></td><td>株式会社サンプル商事</td><td style="font-size:12px">通常枠</td><td style="font-size:12px;color:#B45309;font-weight:500">7/31</td><td><span class="status-badge s-書類待ち">書類待ち</span></td><td style="font-size:12px">田中一郎</td><td><button class="btn btn-line btn-sm" onclick="openLineModal('株式会社サンプル商事')">通知</button></td></tr>
+            <tr><td><span style="font-weight:700;color:#15803D">48日</span></td><td>鈴木建設株式会社</td><td style="font-size:12px">ものづくり</td><td style="font-size:12px;color:var(--text-3)">9/30</td><td><span class="status-badge s-採択">採択</span></td><td style="font-size:12px">佐藤美咲</td><td><button class="btn btn-line btn-sm" onclick="openLineModal('鈴木建設株式会社')">通知</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ─── LINE通知 ─── -->
+    <div id="page-line" class="page">
+      <div style="max-width:600px">
+        <div class="panel">
+          <div class="panel-head"><div class="panel-head-title">LINE 一括通知</div></div>
+          <div class="panel-body">
+            <div class="form-group">
+              <label class="form-label">送信対象</label>
+              <select class="form-select">
+                <option>書類待ちの全顧客（3件）</option>
+                <option>期限7日以内の顧客（2件）</option>
+                <option>特定の顧客を選択</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">テンプレート</label>
+              <select class="form-select" onchange="setTemplateFromSelect(this.value)">
+                <option value="">— 選択 —</option>
+                <option value="書類催促">書類提出催促</option>
+                <option value="期限リマインダー">期限リマインダー</option>
+                <option value="採択通知">採択通知</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">メッセージ</label>
+              <textarea id="bulk-msg" class="form-textarea" style="min-height:120px" placeholder="メッセージを入力…">お世話になっております。
+補助金申請に必要な書類の提出をお願いしております。
+
+【提出期限】2024年7月31日
+
+ご不明な点はお気軽にご連絡ください。</textarea>
+            </div>
+            <button class="btn btn-line" style="width:100%;justify-content:center" onclick="sendBulkLine()">
+              LINE 送信
+            </button>
+          </div>
+        </div>
+
+        <div style="margin-top:16px">
+          <div style="font-size:13px;font-weight:600;margin-bottom:10px">送信履歴</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>送信日時</th><th>宛先</th><th>種別</th><th>ステータス</th></tr></thead>
+              <tbody>
+                <tr><td style="font-size:12px">2024/07/08 10:15</td><td style="font-size:12px">株式会社サンプル商事</td><td style="font-size:12px">書類催促</td><td><span class="status-badge doc-提出済" style="font-size:11px">送信済</span></td></tr>
+                <tr><td style="font-size:12px">2024/07/05 09:00</td><td style="font-size:12px">有限会社テスト工業</td><td style="font-size:12px">期限リマインダー</td><td><span class="status-badge doc-提出済" style="font-size:11px">送信済</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /layout -->
+
+<!-- ─── Modals ──────────────────────────────────────────────── -->
+
+<!-- 顧客追加モーダル -->
+<div class="modal-overlay" id="modal-customer">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>顧客を追加</h3>
+      <button class="modal-close" onclick="closeModal('modal-customer')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">会社名 *</label><input class="form-input" placeholder="株式会社〇〇"></div>
+        <div class="form-group"><label class="form-label">担当者名 *</label><input class="form-input" placeholder="山田 太郎"></div>
+        <div class="form-group"><label class="form-label">電話番号</label><input class="form-input" placeholder="03-0000-0000"></div>
+        <div class="form-group"><label class="form-label">メールアドレス</label><input class="form-input" type="email" placeholder="xxx@example.com"></div>
+      </div>
+      <div class="form-group"><label class="form-label">補助金種類 *</label>
+        <select class="form-select">
+          <option>IT導入補助金 通常枠</option><option>IT導入補助金 インボイス枠</option>
+          <option>IT導入補助金 セキュリティ枠</option><option>ものづくり補助金</option>
+          <option>事業再構築補助金</option><option>小規模事業者持続化補助金</option><option>その他</option>
+        </select>
+      </div>
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">申請回</label><input class="form-input" placeholder="2024年度 第3回"></div>
+        <div class="form-group"><label class="form-label">提出期限</label><input class="form-input" type="date"></div>
+        <div class="form-group"><label class="form-label">自社担当者</label><input class="form-input" placeholder="田中 一郎"></div>
+      </div>
+      <div class="form-group"><label class="form-label">備考</label><textarea class="form-textarea" placeholder="メモを入力…"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-customer')">キャンセル</button>
+      <button class="btn btn-primary" onclick="saveCustomer()">追加する</button>
+    </div>
+  </div>
+</div>
+
+<!-- 書類追加モーダル -->
+<div class="modal-overlay" id="modal-add-doc">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>書類を追加</h3>
+      <button class="modal-close" onclick="closeModal('modal-add-doc')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">書類カテゴリ</label>
+        <select class="form-select">
+          <option>決算書</option><option>賃金台帳</option><option>履歴事項全部証明書</option>
+          <option>見積書</option><option>契約書</option><option>納品書</option>
+          <option>請求書</option><option>スクリーンショット</option><option>その他</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">書類名（詳細）</label><input class="form-input" placeholder="例: 直近2期分の決算書"></div>
+      <div class="form-group"><label class="form-label">備考</label><textarea class="form-textarea" placeholder="注意事項など"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-doc')">キャンセル</button>
+      <button class="btn btn-primary" onclick="addDoc()">追加する</button>
+    </div>
+  </div>
+</div>
+
+<!-- LINE個別送信モーダル -->
+<div class="modal-overlay" id="modal-line">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>LINE通知を送る — <span id="line-target-company"></span></h3>
+      <button class="modal-close" onclick="closeModal('modal-line')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px">
+        <button class="btn btn-ghost" style="justify-content:flex-start;font-size:13px" onclick="setModalTemplate('書類催促')">📎 書類提出の催促</button>
+        <button class="btn btn-ghost" style="justify-content:flex-start;font-size:13px" onclick="setModalTemplate('期限リマインダー')">⏰ 期限リマインダー</button>
+        <button class="btn btn-ghost" style="justify-content:flex-start;font-size:13px" onclick="setModalTemplate('ステータス更新')">✅ ステータス更新</button>
+      </div>
+      <textarea id="modal-line-msg" class="form-textarea" style="min-height:120px">お世話になっております。
+補助金申請に必要な書類の提出をお願いしております。
+
+ご不明な点はお気軽にご連絡ください。</textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-line')">キャンセル</button>
+      <button class="btn btn-line" onclick="confirmSendLine()">LINE送信</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// ─── Navigation ─────────────────────────────────────────────
+const titles = { dashboard:'ダッシュボード', customers:'顧客一覧', cases:'案件一覧', deadlines:'期限管理', detail:'顧客詳細', line:'LINE通知' };
+
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const el = document.getElementById('page-' + page);
+  if (el) el.classList.add('active');
+  const navMap = { dashboard:0, customers:1, cases:2, deadlines:3, line:4 };
+  const navItems = document.querySelectorAll('.nav-item');
+  if (navMap[page] !== undefined) navItems[navMap[page]].classList.add('active');
+  document.getElementById('header-title').textContent = titles[page] || '';
+}
+
+// ─── Customer detail ─────────────────────────────────────────
+const details = {
+  yamada: { company:'株式会社サンプル商事', name:'山田 太郎', phone:'03-1234-5678', email:'yamada@sample.co.jp', line:'連携済み', subsidy:'IT導入補助金 通常枠', round:'2024年度 第3回', assignee:'田中 一郎', deadline:'2024年7月31日', status:'書類待ち' },
+  sato:   { company:'有限会社テスト工業',  name:'佐藤 花子', phone:'06-9876-5432', email:'sato@test-kogyo.jp',   line:'連携済み', subsidy:'IT導入補助金 インボイス枠', round:'2024年度 第2回', assignee:'田中 一郎', deadline:'2024年7月15日', status:'申請中' },
+  suzuki: { company:'鈴木建設株式会社',    name:'鈴木 次郎', phone:'045-333-4444', email:'suzuki@suzuki-const.co.jp', line:'未連携', subsidy:'ものづくり補助金', round:'第17次', assignee:'佐藤 美咲', deadline:'2024年9月30日', status:'採択' },
+};
+
+function showDetail(key) {
+  const d = details[key];
+  document.getElementById('detail-company').textContent    = d.company;
+  document.getElementById('detail-company-bc').textContent = d.company;
+  document.getElementById('d-name').textContent     = d.name;
+  document.getElementById('d-phone').textContent    = d.phone;
+  document.getElementById('d-email').textContent    = d.email;
+  document.getElementById('d-line').innerHTML       = d.line === '連携済み' ? '<span style="color:#06C755;font-weight:500">● 連携済み</span>' : '<span style="color:var(--text-3)">未連携</span>';
+  document.getElementById('d-subsidy').textContent  = d.subsidy;
+  document.getElementById('d-round').textContent    = d.round;
+  document.getElementById('d-assignee').textContent = d.assignee;
+  document.getElementById('d-deadline').textContent = d.deadline;
+  const badge = document.getElementById('detail-status-badge');
+  badge.textContent = d.status;
+  badge.className = 'status-badge s-' + d.status;
+  document.getElementById('status-changer').value = d.status;
+  navigate('detail');
+}
+
+// ─── Status change ─────────────────────────────────────────
+function changeStatus(val) {
+  const badge = document.getElementById('detail-status-badge');
+  badge.textContent = val;
+  badge.className = 'status-badge s-' + val;
+}
+function saveStatus() {
+  const val = document.getElementById('status-changer').value;
+  toast('ステータスを「' + val + '」に変更しました', 'success');
+}
+
+// ─── Doc status ─────────────────────────────────────────────
+function changeDocStatus(sel, idx) {
+  const parent = sel.closest('.doc-item');
+  const badge = parent.querySelector('.status-badge');
+  badge.textContent = sel.value;
+  badge.className = 'status-badge doc-' + sel.value;
+  toast('書類ステータスを「' + sel.value + '」に変更しました', 'success');
+}
+
+// ─── Filter ─────────────────────────────────────────────────
+function filterCustomers(el, status) {
+  document.querySelectorAll('#customer-filters .filter-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('#customer-tbody tr').forEach(tr => {
+    tr.style.display = (!status || tr.dataset.status === status) ? '' : 'none';
+  });
+}
+function searchCustomers(q) {
+  q = q.toLowerCase();
+  document.querySelectorAll('#customer-tbody tr').forEach(tr => {
+    tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+
+// ─── Modal ───────────────────────────────────────────────────
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+function openLineModal(company) {
+  document.getElementById('line-target-company').textContent = company;
+  setModalTemplate('書類催促');
+  openModal('modal-line');
+}
+
+// ─── LINE templates ──────────────────────────────────────────
+const templates = {
+  '書類催促': `お世話になっております。\n補助金申請に必要な書類の提出をお願いしております。\n\n【未提出書類】\n・決算書（2期分）\n・履歴事項全部証明書\n\nご不明な点はお気軽にご連絡ください。`,
+  '期限リマインダー': `お世話になっております。\n申請期限が近づいております。\n\n【提出期限】2024年7月31日\n\nお早めにご提出をお願いいたします。`,
+  'ステータス更新': `お世話になっております。\n案件のステータスが更新されましたのでご連絡いたします。\n\n【現在のステータス】書類待ち\n【次のステップ】必要書類をご提出ください。`,
+  '採択通知': `おめでとうございます！\n補助金の採択が決定いたしました。\n\n今後の手続きについてご連絡いたします。`,
+};
+function setTemplate(key) { document.getElementById('line-msg-area').value = templates[key] || ''; }
+function setModalTemplate(key) { document.getElementById('modal-line-msg').value = templates[key] || ''; }
+function setTemplateFromSelect(key) { if(key) document.getElementById('bulk-msg').value = templates[key] || ''; }
+
+function sendLine() {
+  const msg = document.getElementById('line-msg-area').value.trim();
+  if (!msg) { toast('メッセージを入力してください', 'error'); return; }
+  toast('LINE通知を送信しました ✓', 'success');
+}
+function confirmSendLine() {
+  const msg = document.getElementById('modal-line-msg').value.trim();
+  if (!msg) { toast('メッセージを入力してください', 'error'); return; }
+  closeModal('modal-line');
+  toast('LINE通知を送信しました ✓', 'success');
+}
+function sendBulkLine() {
+  const msg = document.getElementById('bulk-msg').value.trim();
+  if (!msg) { toast('メッセージを入力してください', 'error'); return; }
+  toast('LINE一括通知を送信しました（3件）✓', 'success');
+}
+
+// ─── Customer save ───────────────────────────────────────────
+function saveCustomer() {
+  closeModal('modal-customer');
+  toast('顧客を追加しました ✓', 'success');
+}
+function addDoc() {
+  closeModal('modal-add-doc');
+  toast('書類を追加しました ✓', 'success');
+}
+
+// ─── Toast ──────────────────────────────────────────────────
+function toast(msg, type = '') {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.innerHTML = (type === 'success' ? '✓ ' : type === 'error' ? '✕ ' : '') + msg;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+</script>
+</body>
+</html>
